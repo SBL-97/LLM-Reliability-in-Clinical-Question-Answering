@@ -2,16 +2,34 @@
 
 This repository contains the analysis pipeline used for my MSc dissertation on uncertainty in EHR-grounded clinical question answering. The study treats evidence selection and answer generation as two separate stages and measures variability at each stage before examining how the uncertainty measures relate to answer correctness.
 
+## Held-out results
+
+On 100 ArchEHR-QA cases, the reference-informed judge marked 59 representative answers incorrect. AUROC measures how well each signal ranks those errors. Lower area under the risk–coverage curve (AURC) means fewer errors among answers retained as higher-uncertainty cases are set aside.
+
+| Uncertainty signal | AUROC | AURC |
+| --- | ---: | ---: |
+| Evidence selection | 0.621 | 0.515 |
+| Answer generation | 0.583 | 0.543 |
+| Equal-weight combination | 0.647 | 0.492 |
+
+The combination had the highest observed AUROC of the three signals. Its paired bootstrap difference from evidence uncertainty alone was +0.026, with a 95% interval from −0.056 to +0.108. The interval includes zero. These figures describe agreement with the study’s correctness judge on this evaluation set. [Held-out metrics](github_results/heldout/prediction_metrics.csv) · [Paired bootstrap comparisons](github_results/heldout/bootstrap_comparisons.csv)
+
 ## Notebooks
 
 The notebooks are intended to be read in order:
 
-- `01_data_setup.ipynb` — prepares ArchEHR-QA and BioASQ in a common case format.
-- `02_evidence_selection_uncertainty.ipynb` — repeats evidence selection and calculates evidence-selection uncertainty (EU).
-- `03_answer_generation_uncertainty.ipynb` — generates repeated answers under fixed representative evidence and calculates answer-generation uncertainty (AU).
-- `04_combined_uncertainty_analysis.ipynb` — compares EU and AU and runs the reliability analyses.
+- [01_data_setup.ipynb](notebooks/01_data_setup.ipynb) — prepares ArchEHR-QA and BioASQ in a common case format.
+- [02_evidence_selection_uncertainty.ipynb](notebooks/02_evidence_selection_uncertainty.ipynb) — repeats evidence selection and calculates evidence-selection uncertainty (EU).
+- [03_answer_generation_uncertainty.ipynb](notebooks/03_answer_generation_uncertainty.ipynb) — generates repeated answers under fixed representative evidence and calculates answer-generation uncertainty (AU).
+- [04_combined_uncertainty_analysis.ipynb](notebooks/04_combined_uncertainty_analysis.ipynb) — compares EU and AU and runs the reliability analyses.
 
-The notebooks are left in `SAMPLE_MODE = True` by default so that the code can be checked with a small local run. The files in `github_results/development/` and `github_results/heldout/` contain the full development and held-out results used for the dissertation.
+The four linked notebooks are the active workflow. [Archive](Archive/) holds earlier versions. The [development](github_results/development/) and [held-out](github_results/heldout/) folders contain the stored full-run results.
+
+### Local setup
+
+1. Place the ArchEHR-QA development and test XML and key files under `data/dev/` and `data/test/` at the repository root. Put the BioASQ training and batch JSONs under `data/bioasq/`. Notebook 01 lists the precise filenames and uses PubMed to build a local cache.
+2. Open the notebooks in order. Notebook 01 prepares inputs in `outputs/processed_data/`. Notebooks 02–04 default to sample mode. Notebook 02 selects three cases per enabled analysis set. Local generation uses Ollama with `gemma3:12b`. Answer clustering also needs the sentence-transformer model.
+3. For the Ollama sample in notebook 02, skip the standalone cell immediately after **Shared functions** that sets `VLLM_BASE_URL` and redefines `call_model`. Running it overrides backend selection and sends subsequent generation requests to a vLLM server on port 8000.
 
 ## Pipeline
 
