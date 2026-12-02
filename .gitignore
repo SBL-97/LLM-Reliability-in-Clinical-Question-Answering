@@ -1,5 +1,38 @@
-/data
+# Source datasets and local caches
+/data/
+/official_scorers/
+/outputs/processed_data/
+/outputs/pubmed_cache/
+
+# Python / Jupyter / macOS
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
 .DS_Store
-/outputs
-/official_scorers
+__MACOSX/
+
+# Local logs and temporary files
+*.log
+*.out
+*.err
+*.slurm
+*.tar.gz
+
+# Raw and case-level outputs that should not be public
+**/evidence_runs.jsonl
+**/answer_runs.jsonl
+**/answer_runs_with_clusters.csv
+**/judge_results.jsonl
+**/judge_inputs.jsonl
+**/case_analysis.csv
+**/manual_judge_review.csv
+
+# Keep local pipeline outputs out of Git
+/outputs/
+
+# Keep the curated public result folder
+!/github_results/
+!/github_results/**
+
+# Local dissertation figure
 figure/3.3 Two-Stage Grounded QA Pipeline.drawio.png
